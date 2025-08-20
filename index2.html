@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#fde5dc;
+      --pink:#ffa9b6;
+      --pink-dark:#e66c79;
+      --heart:#c63a3a;
+      --paper:#fff3e8;
+      --text:#2b2b2b;
+      --shadow:0 14px 24px rgba(0,0,0,.18);
+    }
+    body{
+      margin:0;
+      min-height:100dvh;
+      display:grid;
+      place-items:center;
+      background:radial-gradient(1200px 600px at 50% 10%, #ffe8e0, var(--bg));
+      font-family:"Tajawal", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      overflow-x:hidden;
+    }
+    .stage{width:min(720px, 92vw); padding:24px 0 64px; position:relative; text-align:center}
+    .headline{
+      font-family:"Tajawal", sans-serif;
+      font-size:32px;
+      margin-bottom:20px;
+      color:#d6336c;
+      font-weight:bold;
+      animation:fadeInDown 1.5s ease forwards;
+    }
+    @keyframes fadeInDown{
+      from{opacity:0; transform:translateY(-40px)}
+      to{opacity:1; transform:translateY(0)}
+    }
+
+    /* الظرف */
+    .envelope-wrap{display:grid; place-items:center; margin:24px auto; perspective:1200px; position:relative}
+    .envelope{
+      width:min(520px, 86vw);
+      height:320px;
+      position:relative;
+      cursor:pointer;
+      z-index:2
+    }
+    .envelope .body{
+      position:absolute; inset:0;
+      background:var(--pink);
+      border:3px solid var(--pink-dark);
+      border-radius:8px;
+      box-shadow:0 10px 16px rgba(0,0,0,.12)
+    }
+    .envelope .side{
+      position:absolute; width:50%; height:100%; top:0;
+    }
+    .envelope .side.left{
+      left:0;
+      clip-path:polygon(0 0, 100% 50%, 0 100%);
+      border-left:3px solid var(--pink-dark);
+      background:linear-gradient(180deg, #ffb5c0, var(--pink));
+    }
+    .envelope .side.right{
+      right:0;
+      clip-path:polygon(100% 0, 0 50%, 100% 100%);
+      border-right:3px solid var(--pink-dark);
+      background:linear-gradient(180deg, #ffb5c0, var(--pink));
+    }
+    .flap{
+      position:absolute; inset:0;
+      transform-origin:50% 0;
+      transform:rotateX(0deg);
+      transition:transform 1s cubic-bezier(.2,.8,.15,1);
+    }
+    .flap .tri{
+      position:absolute; inset:0;
+      clip-path:polygon(0 0, 50% 60%, 100% 0);
+      background:linear-gradient(180deg, #ffc2cc, #ff9fb0);
+      border-top:3px solid var(--pink-dark);
+      border-left:3px solid var(--pink-dark);
+      border-right:3px solid var(--pink-dark);
+      border-bottom:none;
+      border-radius:8px 8px 0 0;
+    }
+    .seal{
+      position:absolute;
+      left:50%; top:54%;
+      transform:translate(-50%,-50%);
+      width:74px; height:64px;
+      z-index:3;
+      transition:transform .5s ease .6s;
+    }
+    .seal::before,.seal::after{
+      content:""; position:absolute;
+      width:38px; height:38px;
+      background:var(--heart);
+      border-radius:50%;
+      top:0
+    }
+    .seal::before{ left:50%; transform:translateX(-100%) }
+    .seal::after{ left:50% }
+    .seal i{
+      position:absolute; width:0; height:0;
+      border-left:26px solid transparent;
+      border-right:26px solid transparent;
+      border-top:34px solid var(--heart);
+      left:50%; top:18px; transform:translateX(-50%)
+    }
+    .hint{
+      font:16px/1.2 "Tajawal", system-ui;
+      opacity:.8; text-align:center; margin-top:14px
+    }
+    .envelope.open .flap{ transform:rotateX(180deg) }
+    .envelope.open .seal{ transform:translate(-50%,-50%) scale(.1); opacity:0 }
+
+    /* الورقة */
+    .letter{
+      width:min(720px, 92vw);
+      margin:8px auto 0;
+      opacity:0;
+      transform:translateY(-80px) scale(0.9) rotate(-1.3deg);
+      filter:drop-shadow(var(--shadow));
+      transition:opacity .9s ease .6s, transform .9s cubic-bezier(.25,1.3,.5,1) .6s;
+    }
+    .letter.show{
+      opacity:1;
+      transform:translateY(0) scale(1) rotate(-1.3deg);
+    }
+    .paper{
+      background:var(--paper);
+      padding:28px 24px;
+      border-radius:10px;
+      border:1px solid #f1d7c8;
+      position:relative
+    }
+    .paper::after{
+      content:""; position:absolute; left:0; right:0; top:50%;
+      height:1px; background:rgba(0,0,0,.07)
+    }
+
+    .pause{ position:absolute; top:10px; left:14px; font-size:12px; letter-spacing:.5px; opacity:.6; display:flex; gap:8px; align-items:center }
+    .pause .dot{ width:12px; height:12px; border-radius:50%; border:2px solid currentColor; position:relative }
+    .pause .dot::after{ content:""; position:absolute; inset:2px 3px; background:currentColor; clip-path:polygon(0 0, 100% 50%, 0 100%) }
+
+    .content{ font-size:20px; line-height:1.9; white-space:pre-wrap; }
+    .content span{ opacity:0; display:inline; animation:reveal .6s forwards; }
+    @keyframes reveal{
+      from{opacity:0; filter:blur(2px)}
+      to{opacity:1; filter:blur(0)}
+    }
+
+    .actions{ margin-top:24px; display:flex; justify-content:center; gap:12px }
+    button{ border:none; padding:10px 16px; border-radius:12px; background:#111; color:#fff; cursor:pointer; font-family:"Tajawal"; font-size:16px }
+    button.secondary{ background:#f0d8cf; color:#111 }
+
+    .shadow{ width:min(520px, 86vw); height:14px; margin:8px auto 0; background:radial-gradient(70% 80% at 50% 0, rgba(0,0,0,.22), transparent 60%); filter:blur(10px); opacity:.5 }
+
+    @media (max-width:480px){ .envelope{height:260px} .content{font-size:18px} }
+
+    /* قلوب متطايرة */
+    .heart{
+      position:fixed; font-size:24px; color:#d6336c;
+      animation:floatUp 3s linear forwards; z-index:1
+    }
+    @keyframes floatUp{
+      0%{ transform:translateY(0) scale(1); opacity:1 }
+      100%{ transform:translateY(-200px) scale(1.6); opacity:0 }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="headline">Happy Birthday My Sweetie</div>
+
+    <div class="envelope-wrap">
+      <div class="envelope" id="envelope" aria-label="افتح الظرف" title="اضغط لفتح الظرف">
+        <div class="body"></div>
+        <div class="side left"></div>
+        <div class="side right"></div>
+        <div class="flap"><div class="tri"></div></div>
+        <div class="seal" aria-hidden="true"><i></i></div>
+      </div>
+      <div class="hint">اضغط على الظرف لفتحه ✉️</div>
+    </div>
+
+    <div class="shadow" aria-hidden="true"></div>
+
+    <section class="letter" id="letter">
+      <div class="paper">
+        <div class="pause"><span class="dot"></span><span>PAUSE TO READ</span></div>
+        <div class="content" id="content"></div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="replay">إعادة المشهد</button>
+      <button class="secondary" id="scroll">تمرير إلى الرسالة</button>
+    </div>
+  </div>
+
+  <script>
+    const message = `حبيبتي نيجار، يا جوجو الغالية،
+
+كل سنة وأنتِ عمري وأحلى ما في أيامي.
+اليوم مش يوم عادي، اليوم عيد ميلادك اللي أنولد فيه فرحي.
+أحب أقول لك إنك مو بس حبيبتي، إنتِ قلبي ونبضي وكل دنيتي.
+وجودك جنبي هو الهدية اللي ما ينقارن فيها أي شيء.
+
+جوجو، ابتسامتك تقدر تغيّر يومي كله وتصنع فرحة ما تنوصف.
+أنتِ الأمان وقت خوفي، والضحكة وقت حزني، والنور وقت عتمتي.
+يا رب تظل أيامك كلها سعادة زي ما تسعدين قلبي كل يوم.
+أتمنى لك سنة مليانة حب ونجاح وراحة بال.
+وأتمنى أظل أول شخص يقول لك “كل عام وأنتِ بخير يا أجمل نعمة.”
+
+جوجو، أحبك أكثر من كل الكلمات، أكثر من كل الأغاني والقصائد.
+أنتِ السبب اللي خلاني أؤمن إن الحب أجمل معجزة.
+عيد ميلادك بالنسبة لي بداية حياة جديدة.
+يا رب يخليكِ لي وما يحرمني من وجودك أبدًا.
+
+كل عام وأنتِ حبيبتي، ونوجه الغالية اللي ما تتكرر ❤❤🎉🎉`;
+
+    const envelope = document.getElementById('envelope');
+    const letter = document.getElementById('letter');
+    const content = document.getElementById('content');
+
+    function typesetArabic(text){
+      const lines = text.split(/\n/);
+      content.innerHTML = '';
+      let delay = 0;
+      lines.forEach((ln)=>{
+        if(ln.trim()===''){ content.appendChild(document.createElement('br')); return; }
+        const span = document.createElement('span');
+        span.textContent = ln;
+        span.style.animationDelay = (delay += 0.18).toFixed(2) + 's';
+        content.appendChild(span);
+        content.appendChild(document.createElement('br'));
+      });
+    }
+
+    function releaseHearts(){
+      for(let i=0;i<20;i++){
+        const heart=document.createElement('div');
+        heart.className='heart';
+        heart.textContent='❤';
+        heart.style.left=Math.random()*100+'vw';
+        heart.style.bottom='0';
+        heart.style.fontSize=(20+Math.random()*20)+'px';
+        heart.style.animationDuration=(2+Math.random()*2)+'s';
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),4000);
+      }
+    }
+
+    envelope.addEventListener('click', ()=>{
+      envelope.classList.add('open');
+      setTimeout(()=>{
+        letter.classList.add('show');
+        releaseHearts();
+      }, 650);
+      document.querySelector('.hint').style.opacity = .0;
+    }, { once:true });
+
+    document.getElementById('replay').addEventListener('click', ()=>{
+      envelope.classList.remove('open');
+      letter.classList.remove('show');
+      content.innerHTML = '';
+      setTimeout(()=>{
+        const newEnv = envelope.cloneNode(true);
+        envelope.parentNode.replaceChild(newEnv, envelope);
+        newEnv.addEventListener('click', ()=>{
+          newEnv.classList.add('open');
+          setTimeout(()=>{
+            letter.classList.add('show');
+            releaseHearts();
+          }, 650);
+          document.querySelector('.hint').style.opacity = .0;
+        }, { once:true });
+      }, 0);
+      document.querySelector('.hint').style.opacity = 1;
+      typesetArabic(message);
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+
+    document.getElementById('scroll').addEventListener('click', ()=>{
+      document.getElementById('letter').scrollIntoView({behavior:'smooth'});
+    });
+
+    typesetArabic(message);
+  </script>
+</body>
+</html>
